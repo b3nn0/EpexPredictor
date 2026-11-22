@@ -65,6 +65,10 @@ def mae(df1: pd.Series, df2: pd.Series):
 # Set to False to fall back to the original single-stage (per-region) evaluation
 TWO_STAGE = True
 
+# Feature importance dumps (rows = region, columns = feature)
+IMPORTANCE_CSV_STAGE1 = "feature_importance_stage1.csv"
+IMPORTANCE_CSV_STAGE2 = "feature_importance_stage2.csv"
+
 
 class Metrics:
     """Collects 1d/2d/3d MAE+RMSE over a rolling backtest."""
@@ -92,6 +96,43 @@ class Metrics:
             round(math.sqrt(sum(self.d2_mse) / len(self.d2_mse)), 2), round(sum(self.d2_mae) / len(self.d2_mae), 2),
             round(math.sqrt(sum(self.d3_mse) / len(self.d3_mse)), 2), round(sum(self.d3_mae) / len(self.d3_mae), 2),
         )
+
+
+class Importance:
+    """Accumulates LightGBM gain importance, normalized to 1 per training round."""
+
+    def __init__(self):
+        self.totals: dict[str, float] = {}
+        self.rounds = 0
+
+    def add(self, p: pred.PricePredictor):
+        # train() leaves the old booster in place when it bailed out, so skip those rounds
+        if p.predictor is None or p.traindata is None:
+            return
+        gains = dict(zip(p.predictor.feature_name(), p.predictor.feature_importance("gain")))
+        total = sum(gains.values())
+        if total <= 0:
+            return
+        self.rounds += 1
+        for name, gain in gains.items():
+            self.totals[name] = self.totals.get(name, 0.0) + gain / total
+
+    def average(self) -> dict[str, float]:
+        if self.rounds == 0:
+            return {}
+        return {name: value / self.rounds for name, value in self.totals.items()}
+
+
+def write_importance_csv(path: str, acc: dict[PriceRegionName, Importance]):
+    """One row per region, one column per feature, cells = mean share of total gain."""
+    df = pd.DataFrame.from_dict({name.value: acc[name].average() for name in EVAL_REGIONS}, orient="index")
+    if df.empty:
+        return
+    # most important features first, so the interesting part of a wide table is on the left
+    df = df[df.mean().sort_values(ascending=False).index]
+    df.index.name = "region"
+    df.to_csv(path, float_format="%.4f")
+    print(f"Feature importance written to {path}")
 
 
 async def run_many(coros):
@@ -131,6 +172,8 @@ async def main():
 
     s1 = {name: Metrics() for name in EVAL_REGIONS}
     s2 = {name: Metrics() for name in EVAL_REGIONS}
+    imp1 = {name: Importance() for name in EVAL_REGIONS}
+    imp2 = {name: Importance() for name in EVAL_REGIONS}
 
     iterations = 0
     while learn_end < END - timedelta(days=3):
@@ -150,11 +193,15 @@ async def main():
 
         # Stage 1: train every cross region's baseline model for this window
         await run_many([stage1[name].train(learn_start, learn_end - timedelta(minutes=15)) for name in CROSS_REGIONS])
+        for name in EVAL_REGIONS:
+            imp1[name].add(stage1[name])
 
         # Stage 2: train every region's model, using the (freshly trained) stage-1 forecasts
         # of all regions as extra features. Must run after all stage-1 models are trained.
         if TWO_STAGE:
             await run_many([stage2[name].train(learn_start, learn_end - timedelta(minutes=15)) for name in EVAL_REGIONS])
+            for name in EVAL_REGIONS:
+                imp2[name].add(stage2[name])
 
         # Predict the upcoming days (cutoffs still at learn_end -> no cheating)
         preds1 = {}
@@ -198,6 +245,10 @@ async def main():
     print_table(f"Stage 1 (baseline, per-region, iterations={iterations}):", s1)
     if TWO_STAGE:
         print_table(f"Stage 2 (2-stage, + cross-region forecasts, iterations={iterations}):", s2)
+
+    write_importance_csv(IMPORTANCE_CSV_STAGE1, imp1)
+    if TWO_STAGE:
+        write_importance_csv(IMPORTANCE_CSV_STAGE2, imp2)
 
 
 asyncio.run(main())

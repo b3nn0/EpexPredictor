@@ -1,4 +1,5 @@
 *.json.gz
+feature_importance*
 data/
 testing/
 
