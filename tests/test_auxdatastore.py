@@ -130,6 +130,22 @@ class TestAuxDataStoreSlot:
 
 
 
+class TestAuxDataStoreTimestamp:
+    """Tests for the weekly timestamp group."""
+
+    def test_ts_increases_by_one_each_week(self, sample_region):
+        store = AuxDataStore(sample_region)
+        df = store._compute_data(
+            datetime(1969, 12, 29, tzinfo=timezone.utc),
+            datetime(1970, 1, 13, tzinfo=timezone.utc),
+        )
+
+        first = df.loc[pd.Timestamp("1969-12-29", tz="UTC"), "ts"]
+        assert df.loc[pd.Timestamp("1970-01-04", tz="UTC"), "ts"] == first
+        assert df.loc[pd.Timestamp("1970-01-05", tz="UTC"), "ts"] == first + 1
+        assert df.loc[pd.Timestamp("1970-01-12", tz="UTC"), "ts"] == first + 2
+
+
 class TestAuxDataStoreSunriseSunset:
     """Tests for sunrise/sunset influence calculation."""
 

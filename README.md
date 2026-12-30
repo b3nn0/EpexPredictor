@@ -21,7 +21,7 @@ Supported Countries:
 
 
 ## The Model
-We sample multiple locations distributed across each region. We fetch [Weather data from Open-Meteo.com](https://open-meteo.com/) for those locations for the past n days (default n=180).
+We sample multiple locations distributed across each region. We fetch [Weather data from Open-Meteo.com](https://open-meteo.com/) for those locations for the past n days (default n=365).
 This serves as the main data source.
 
 Price data is provided under CC BY 4.0 by smartd.de, retrieved via [api.energy-charts.info](https://api.energy-charts.info/) and [ENTSO-E transparency platform](https://transparency.entsoe.eu/). Optionally (see configuration below), prices can also be fetched from the [Nord Pool data portal API](https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices) as a lowest-priority fallback.
@@ -76,19 +76,19 @@ Remarks:
 Results (1/2/3-day ahead prediction):
 | Region | 1d RMSE | 1d MAE | 2d RMSE | 2d MAE | 3d RMSE | 3d MAE |
 |--------|---------|--------|---------|--------|---------|--------|
-| DE     | 2.87    | 1.62   | 3.17    | 1.84   | 3.26    | 1.92   |
-| AT     | 2.95    | 1.78   | 3.31    | 2.1    | 3.41    | 2.21   |
-| BE     | 3.09    | 1.69   | 3.48    | 1.97   | 3.56    | 2.05   |
-| NL     | 3.02    | 1.68   | 3.37    | 1.92   | 3.5     | 2.02   |
-| SE1    | 2.35    | 1.46   | 3.03    | 1.95   | 3.25    | 2.13   |
-| SE2    | 2.3     | 1.4    | 2.9     | 1.84   | 3.12    | 2.01   |
-| SE3    | 2.6     | 1.76   | 3.03    | 2.16   | 3.19    | 2.29   |
-| SE4    | 2.97    | 2.02   | 3.48    | 2.47   | 3.68    | 2.63   |
-| DK1    | 2.62    | 1.64   | 3.03    | 1.92   | 3.14    | 2.02   |
-| DK2    | 3.02    | 1.84   | 3.35    | 2.16   | 3.45    | 2.24   |
-| ES     | 1.99    | 1.39   | 2.4     | 1.73   | 2.55    | 1.84   |
-| PT     | 1.97    | 1.38   | 2.43    | 1.75   | 2.6     | 1.87   |
-| FR     | 2.69    | 1.75   | 3.15    | 2.15   | 3.31    | 2.27   |
+| DE     | 2.66    | 1.53   | 2.94    | 1.7    | 2.97    | 1.75   |
+| AT     | 2.83    | 1.75   | 3.14    | 1.99   | 3.2     | 2.07   |
+| BE     | 2.77    | 1.58   | 3.12    | 1.78   | 3.25    | 1.86   |
+| NL     | 2.67    | 1.54   | 2.95    | 1.72   | 3.06    | 1.79   |
+| SE1    | 2.39    | 1.48   | 2.96    | 1.89   | 3.11    | 2.02   |
+| SE2    | 2.39    | 1.46   | 2.95    | 1.87   | 3.11    | 1.99   |
+| SE3    | 2.51    | 1.72   | 2.9     | 2.06   | 3.03    | 2.15   |
+| SE4    | 2.85    | 1.95   | 3.25    | 2.29   | 3.41    | 2.4    |
+| DK1    | 2.53    | 1.56   | 2.81    | 1.76   | 2.92    | 1.83   |
+| DK2    | 2.81    | 1.7    | 3.1     | 1.92   | 3.23    | 2.02   |
+| ES     | 2.03    | 1.43   | 2.35    | 1.69   | 2.45    | 1.77   |
+| PT     | 2.02    | 1.44   | 2.37    | 1.72   | 2.49    | 1.81   |
+| FR     | 2.54    | 1.7    | 2.96    | 2.03   | 3.09    | 2.15   |
 
 
 Some observations:

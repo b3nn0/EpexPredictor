@@ -107,7 +107,7 @@ class AuxDataStore(DataStore):
         # slot of day in local time (0-95). DST-shifted hours repeat their slot
         df["slot"] = local.hour * 4 + local.minute // 15
 
-        df["ts"] = times.astype("int64") // 10**9
+        df["ts"] = local.tz_localize(None).to_period("W-SUN").astype("int64")
 
         return df
 
